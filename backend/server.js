@@ -7,9 +7,27 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 4000;
 const DAILY_API_KEY = process.env.DAILY_API_KEY;
+const ALLOWED_ORIGINS = new Set([
+  'https://boudy15.github.io',
+  'https://boudy15.github.io/vc-test-react/',
+]);
 
-app.use(cors());
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || ALLOWED_ORIGINS.has(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error('Origin not allowed by CORS.'));
+    },
+  })
+);
 app.use(express.json());
+
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
 
 app.post('/create-room', async (req, res) => {
   // Never create a room if the backend is missing the secret API key.
@@ -59,5 +77,5 @@ app.post('/create-room', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Daily backend listening on http://localhost:${PORT}`);
+  console.log(`Daily backend listening on port ${PORT}`);
 });

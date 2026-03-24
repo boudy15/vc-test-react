@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import DailyIframe from '@daily-co/daily-js';
 
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 function App() {
   const containerRef = useRef(null);
   const callFrameRef = useRef(null);
@@ -42,7 +44,11 @@ function App() {
     setError('');
 
     try {
-      const response = await fetch('http://localhost:4000/create-room', {
+      if (!API_URL) {
+        throw new Error('Missing VITE_API_URL in frontend environment variables.');
+      }
+
+      const response = await fetch(`${API_URL}/create-room`, {
         method: 'POST',
       });
 
